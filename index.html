@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>다크 멜로 : 심쿵 유발 능력 진단</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #00ff41;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid #00ff41;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+            text-align: center;
+            position: relative;
+        }
+        h1, h2 { text-transform: uppercase; letter-spacing: 2px; }
+        .progress-bar {
+            width: 100%;
+            background-color: #1a1a1a;
+            height: 10px;
+            margin-bottom: 20px;
+        }
+        .progress {
+            height: 100%;
+            background-color: #00ff41;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .question-box { font-size: 1.1em; margin-bottom: 20px; min-height: 60px; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: transparent;
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+        .btn:hover { background: #00ff41; color: #000; }
+        
+        /* 광고 영역 스타일 */
+        .ad-container {
+            margin: 20px 0;
+            padding: 10px;
+            border-top: 1px dashed #333;
+            border-bottom: 1px dashed #333;
+            background-color: #000;
+            overflow: hidden; /* 광고가 튀어나가는 것 방지 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .disclosure {
+            font-size: 0.7em;
+            color: #555;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* 결과 화면 스타일 */
+        .result-box { text-align: left; border: 1px dashed #00ff41; padding: 15px; margin-top: 20px; }
+        .stat-bar { background: #1a1a1a; height: 15px; margin: 5px 0; position: relative; }
+        .stat-fill { background: #00ff41; height: 100%; display: block; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="start-screen">
+    <h1>System V42.0</h1>
+    <h2>심쿵 유발 능력 진단</h2>
+    <p>당신의 무의식적 행동이 남자를<br>얼마나 흔들고 있는지 분석합니다.</p>
+    <div class="ad-container">
+         <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+            new PartnersCoupang.G({
+                "id": 934700,
+                "trackingCode": "AF6743075",
+                "subId": null,
+                "template": "carousel",
+                "width": "100%", // 반응형 폭
+                "height": "140"
+            });
+        </script>
+    </div>
+    <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    <button class="btn" onclick="startTest()">진단 시작 [START]</button>
+</div>
+
+<div class="container hidden" id="test-screen">
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div class="question-box" id="question-text"></div>
+    
+    <div class="ad-container">
+        <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+            new PartnersCoupang.G({
+                "id": 934700,
+                "trackingCode": "AF6743075",
+                "subId": null,
+                "template": "carousel",
+                "width": "100%",
+                "height": "140"
+            });
+        </script>
+    </div>
+    <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+
+    <div id="answers-area"></div>
+</div>
+
+<div class="container hidden" id="result-screen">
+    <h1>DIAGNOSIS COMPLETE</h1>
+    <h2 id="result-title"></h2>
+    <div class="result-box">
+        <p><strong>[분석 데이터]</strong></p>
+        <p>본능 자극력: <span id="score-1"></span>%</p>
+        <div class="stat-bar"><span class="stat-fill" id="bar-1"></span></div>
+        <p>무장 해제력: <span id="score-2"></span>%</p>
+        <div class="stat-bar"><span class="stat-fill" id="bar-2"></span></div>
+        <br>
+        <p id="result-desc"></p>
+    </div>
+    
+    <div class="ad-container">
+         <script src="https://ads-partners.coupang.com/g.js"></script>
+        <script>
+            new PartnersCoupang.G({
+                "id": 934700,
+                "trackingCode": "AF6743075",
+                "subId": null,
+                "template": "carousel",
+                "width": "100%",
+                "height": "140"
+            });
+        </script>
+    </div>
+    <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    
+    <button class="btn" onclick="location.reload()">다시 진단하기 [RETRY]</button>
+</div>
+
+<script>
+    const questions = [
+        { q: "1. 머리를 묶을 때, 당신의 행동은?", a: "거울을 보며 완벽하게 정돈한다.", b: "대화 도중에 무심하게 쓱 묶는다.", score: 10 },
+        { q: "2. 썸남과 밥을 먹다가 음식을 흘렸다.", a: "당황하며 휴지로 급히 닦는다.", b: "'아 묻었다ㅋㅋ' 하며 가볍게 웃는다.", score: 10 },
+        { q: "3. 데이트 룩을 고를 때 당신의 선택은?", a: "몸매가 드러나는 타이트한 원피스.", b: "편하지만 쇄골이나 목선이 살짝 보이는 옷.", score: 10 },
+        { q: "4. 그와 눈이 마주쳤을 때?", a: "부끄러워서 시선을 피한다.", b: "3초간 바라보다가 씨익 웃는다.", score: 10 },
+        { q: "5. 리액션을 할 때 당신의 스타일은?", a: "조신하게 입을 가리고 웃는다.", b: "박수 치며 '진짜?'라고 눈을 맞춘다.", score: 10 },
+        { q: "6. 향수를 뿌리는 위치는?", a: "지속력이 좋은 손목과 귀 뒤.", b: "머리카락 끝이나 옷깃 (움직일 때만 나게).", score: 10 },
+        { q: "7. 그가 무거운 것을 들고 있을 때?", a: "'어머, 힘세다!' 칭찬만 한다.", b: "'나도 들어볼래!' 하다가 '무겁네..'라며 포기.", score: 10 },
+        { q: "8. 술자리에서 약간 취했을 때?", a: "흐트러지지 않으려 물을 많이 마신다.", b: "평소보다 목소리 톤을 높이고 잘 웃는다.", score: 10 },
+        { q: "9. 걷다가 발을 헛디뎠다.", a: "창피해서 아무 일 없던 척한다.", b: "그의 팔을 잡으며 '잡아줘!'라고 장난친다.", score: 10 },
+        { q: "10. 헤어질 때 인사는?", a: "손 흔들며 '잘 가~' 하고 바로 돈다.", b: "가다가 한 번 뒤돌아보며 눈을 맞춘다.", score: 10 }
+    ];
+
+    let currentQ = 0;
+    let totalScore = 0;
+
+    function startTest() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('test-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const qData = questions[currentQ];
+        document.getElementById('question-text').innerText = qData.q;
+        document.getElementById('progress').style.width = ((currentQ / questions.length) * 100) + '%';
+        
+        const area = document.getElementById('answers-area');
+        area.innerHTML = '';
+        
+        const btnA = document.createElement('button');
+        btnA.className = 'btn';
+        btnA.innerText = "A. " + qData.a;
+        btnA.onclick = () => nextQuestion(0);
+        
+        const btnB = document.createElement('button');
+        btnB.className = 'btn';
+        btnB.innerText = "B. " + qData.b;
+        btnB.onclick = () => nextQuestion(qData.score);
+        
+        area.appendChild(btnA);
+        area.appendChild(btnB);
+    }
+
+    function nextQuestion(score) {
+        totalScore += score;
+        currentQ++;
+        if (currentQ < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('test-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        let title, desc, s1, s2;
+        
+        if (totalScore >= 80) {
+            title = "TYPE A: 치명적 팜므파탈";
+            desc = "당신은 본능적으로 남자를 조련할 줄 압니다. '빈틈'과 '긴장'을 자유자재로 오가며 상대를 정신 못 차리게 만드는 고수입니다.";
+            s1 = 95; s2 = 90;
+        } else if (totalScore >= 50) {
+            title = "TYPE B: 잠재적 심쿵 유발자";
+            desc = "매력은 충분하지만, 가끔 너무 완벽해 보이려 노력합니다. 조금 더 힘을 빼고 '허당미'를 보여준다면 게임 끝입니다.";
+            s1 = 60; s2 = 70;
+        } else {
+            title = "TYPE C: 철벽 수비대장";
+            desc = "너무 방어적이고 완벽주의 성향이 강합니다. 남자는 당신에게 다가갈 틈을 찾지 못하고 있습니다. 빗장을 푸세요.";
+            s1 = 30; s2 = 40;
+        }
+
+        document.getElementById('result-title').innerText = title;
+        document.getElementById('result-desc').innerText = desc;
+        document.getElementById('score-1').innerText = s1;
+        document.getElementById('bar-1').style.width = s1 + '%';
+        document.getElementById('score-2').innerText = s2;
+        document.getElementById('bar-2').style.width = s2 + '%';
+    }
+</script>
+
+</body>
+</html>
